@@ -1,0 +1,13 @@
+com\example\fta\core\RiskMath.class
+com\example\fta\config\WebConfig.class
+com\example\fta\trade\Side.class
+com\example\fta\web\GlobalModel.class
+com\example\fta\trade\Trade.class
+com\example\fta\FtaApplication.class
+com\example\fta\dto\TradeForm.class
+com\example\fta\trade\TradeRepository.class
+com\example\fta\core\FxLists.class
+com\example\fta\state\AccountState.class
+com\example\fta\trade\Status.class
+com\example\fta\state\AccountStateRepository.class
+com\example\fta\web\DashboardController.class

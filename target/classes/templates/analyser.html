@@ -1,0 +1,283 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Forex Trade Analyzer</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+    <script>
+        function closeTrade(id){
+          const v = prompt("Exit price?");
+          if(!v) return;
+          const f = document.getElementById('closeForm');
+          f.action = '/trades/' + id + '/close';
+          f.exitPrice.value = v;
+          f.submit();
+        }
+        function breakeven(id){
+          const f = document.getElementById('beForm');
+          f.action = '/trades/' + id + '/breakeven';
+          f.submit();
+        }
+        function delTrade(id){
+          if(!confirm('Delete this trade?')) return;
+          const f = document.getElementById('delForm');
+          f.action = '/trades/' + id + '/delete';
+          f.submit();
+        }
+    </script>
+</head>
+<body>
+<div th:replace="~{fragments/header :: topbar}"></div>
+<div class="container">
+    <div class="hero card">
+        <div class="hero-title">Welcome back 👋</div>
+        <p class="hero-text">
+            Log new trades, track risk (R), and see monthly performance. Use the
+            <strong>Account</strong> tab to set your starting balance, provider, and status.
+        </p>
+    </div>
+</div>
+
+<div class="container">
+
+    <h1 class="h1">Forex Trade Analyzer</h1>
+    <p class="sub"></p>
+
+    <!-- Account -->
+    <div class="card">
+        <form method="post" action="/state">
+            <div class="grid cols-4">
+                <div>
+                    <div class="label">Account Currency</div>
+                    <select name="accountCurrency" th:value="${state.accountCurrency}">
+                        <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}"
+                                th:selected="${c==state.accountCurrency}">USD</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="label">Starting Balance</div>
+                    <input type="number" step="0.01" name="startingBalance" th:value="${state.startingBalance}"/>
+                </div>
+                <div>
+                    <div class="label">Current Balance</div>
+                    <div style="margin-top:6px;font-weight:700;font-size:18px"
+                         th:text="${state.accountCurrency + ' ' + #numbers.formatDecimal(currentBalance,1,2)}">USD 0</div>
+                </div>
+                <div style="display:flex;align-items:end">
+                    <form method="post" action="/rollover">
+                        <button class="primary" formaction="/rollover" formmethod="post">Rollover to New Month</button>
+                    </form>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- New Trade -->
+    <div class="card">
+        <form method="post" action="/trades">
+            <strong>Log a Trade</strong>
+            <div class="grid cols-4" style="margin-top:8px">
+                <div>
+                    <div class="label">Date &amp; Time</div>
+                    <input type="datetime-local" name="timestamp"
+                           th:value="${#dates.format(#dates.createNow(),'yyyy-MM-dd''T''HH:mm')}"/>
+                </div>
+                <div>
+                    <div class="label">Pair</div>
+                    <select name="pair">
+                        <option th:each="p : ${pairs}" th:value="${p}" th:text="${p}">EURUSD</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="label">Side</div>
+                    <select name="side">
+                        <option value="LONG">Long</option>
+                        <option value="SHORT">Short</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="label">Risk % of Balance</div>
+                    <input type="number" name="riskPct" min="0.1" max="5" step="0.1" value="0.5"/>
+                    <div class="help"
+                         th:text="${'Risk Amount ≈ ' + state.accountCurrency + ' ' + #numbers.formatDecimal((currentBalance * 0.5 / 100.0), 1, 2)}">
+                    </div>
+                </div>
+                <div>
+                    <div class="label">Entry</div>
+                    <input type="number" name="entry" step="0.00001" value="1.0"/>
+                </div>
+                <div>
+                    <div class="label">Stop</div>
+                    <input type="number" name="stop" step="0.00001" value="0.99"/>
+                </div>
+                <div>
+                    <div class="label">(Optional) Take Profit</div>
+                    <input type="number" name="takeProfit" step="0.00001"/>
+                </div>
+                <div>
+                    <div class="label">(Optional) Units / Size</div>
+                    <input type="number" name="units" step="0.01"/>
+                </div>
+                <div style="grid-column:1 / -1">
+                    <div class="label">Note</div>
+                    <input name="note" placeholder="Plan, setup, news risk..."/>
+                </div>
+            </div>
+            <div style="display:flex;gap:8;flex-wrap:wrap;margin-top:8px">
+                <button class="btn-save" type="submit">Save Trade</button>
+                <button class="btn-save" ><a th:href="@{/export/csv}" class="hrefa">Export CSV</a></button>
+
+
+            </div>
+        </form>
+    </div>
+
+    <!-- Filter + Stats -->
+    <div class="grid cols-3">
+        <div style="grid-column:1 / span 2">
+            <div class="card">
+                <strong>Filter</strong>
+                <form method="get" action="/" style="margin-top:8px">
+                    <div class="grid cols-5">
+                        <div>
+                            <div class="label">Status</div>
+                            <select name="status" th:value="${filterStatus}">
+                                <option>ALL</option><option>OPEN</option><option>CLOSED</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="label">Pair</div>
+                            <select name="pair" th:value="${filterPair}">
+                                <option value="ALL">ALL</option>
+                                <option th:each="p : ${pairs}" th:value="${p}" th:text="${p}">EURUSD</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="label">Month</div>
+                            <select name="month" th:value="${filterMonth}">
+                                <option th:each="m: ${months}" th:value="${m}" th:text="${m}">ALL</option>
+                            </select>
+                        </div>
+                        <div style="grid-column: span 2">
+                            <div class="label">Search</div>
+                            <input name="text" th:value="${filterText}" placeholder="Pair or note contains..."/>
+                        </div>
+                    </div>
+                    <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                        <button type="submit">Apply</button>
+                        <form method="post" action="/archiveMonth" style="display:inline">
+                            <input type="hidden" name="month" th:value="${filterMonth}"/>
+                            <button type="submit">Mark Month Archived</button>
+                        </form>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div>
+            <div class="card">
+                <strong>Quick Stats</strong>
+                <table class="table" style="margin-top:6px">
+                    <tbody>
+                    <tr><td>Trades</td><td class="right" th:text="${statsTotal}">0</td></tr>
+                    <tr><td>Open</td><td class="right" th:text="${statsOpen}">0</td></tr>
+                    <tr><td>Closed</td><td class="right" th:text="${statsClosed}">0</td></tr>
+                    <tr><td>Win rate</td><td class="right" th:text="${#numbers.formatDecimal(statsWinrate,1,1) + '%'}">0%</td></tr>
+                    <tr><td>Σ R</td><td class="right" th:text="${#numbers.formatDecimal(statsSumR,1,2) + ' R'}">0 R</td></tr>
+                    <tr><td>PnL</td><td class="right"
+                                        th:text="${state.accountCurrency + ' ' + #numbers.formatDecimal(statsSumPnl,1,2)}">USD 0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trades Table -->
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Trades</strong>
+            <span class="help">Tap Close/BE/Delete in each row</span>
+        </div>
+        <div style="overflow-x:auto">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Date</th><th>Pair</th><th>Side</th><th>Risk%</th><th>Entry</th><th>Stop</th>
+                    <th>Exit</th><th>R</th><th>PnL</th><th>Status</th><th>Age</th><th>Note</th><th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${trades}">
+                    <td th:text="${#dates.format(t.openedAt, 'yyyy-MM-dd HH:mm')}">—</td>
+                    <td th:text="${t.pair}">EURUSD</td>
+                    <td th:text="${t.side}">LONG</td>
+                    <td th:text="${t.riskPct} + '%'">0.5%</td>
+                    <td th:text="${t.entryPrice}">1.0</td>
+                    <td th:text="${t.stopPrice}">0.99</td>
+                    <td th:text="${t.exitPrice==null? '—' : t.exitPrice}">—</td>
+                    <td th:text="${t.rMultiple==null? '—' : #numbers.formatDecimal(t.rMultiple,1,2)}">—</td>
+                    <td th:text="${t.pnl==null? '—' : state.accountCurrency + ' ' + #numbers.formatDecimal(t.pnl,1,2)}">—</td>
+                    <td>
+                        <span th:if="${t.status.name()=='OPEN'}" class="badge open">OPEN</span>
+                        <span th:if="${t.status.name()=='WIN'}" class="badge win">WIN</span>
+                        <span th:if="${t.status.name()=='LOSS'}" class="badge loss">LOSS</span>
+                        <span th:if="${t.status.name()=='BE'}" class="badge be">BE</span>
+                    </td>
+                    <td th:text="${t.status.name()=='OPEN' ? (T(java.time.Duration).between(t.openedAt, T(java.time.Instant).now()).toDays() + 'd') : '—'}">—</td>
+                    <td class="truncate" th:title="${t.note}" th:text="${t.note==null || t.note.isBlank()? '—': t.note}">—</td>
+                    <td class="right">
+                        <div class="row-actions" th:if="${t.status.name()=='OPEN'}">
+                            <button class="primary" type="button" th:onclick="'closeTrade(' + ${t.id} + ');'">Close</button>
+                            <button type="button" th:onclick="'breakeven(' + ${t.id} + ');'">BE</button>
+                        </div>
+                        <div class="row-actions" th:if="${t.status.name()!='OPEN'}">
+                            <button class="danger" type="button" th:onclick="'delTrade(' + ${t.id} + ');'">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(trades)}">
+                    <td colspan="13" style="text-align:center;padding:20px" class="help">No trades yet. Log your first one above.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Monthly Summary -->
+    <div class="card">
+        <strong>Monthly Summary</strong>
+        <div style="overflow-x:auto">
+            <table class="table" style="margin-top:6px">
+                <thead>
+                <tr><th>Month</th><th>Trades</th><th>Closed</th><th>Wins</th><th>Losses</th><th>Σ R</th><th>PnL</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${monthly}">
+                    <td th:text="${m.k}">2025-01</td>
+                    <td th:text="${m.trades}">0</td>
+                    <td th:text="${m.closed}">0</td>
+                    <td th:text="${m.wins}">0</td>
+                    <td th:text="${m.losses}">0</td>
+                    <td th:text="${#numbers.formatDecimal(m.r,1,2) + ' R'}">0 R</td>
+                    <td th:text="${state.accountCurrency + ' ' + #numbers.formatDecimal(m.pnl,1,2)}">USD 0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(monthly)}">
+                    <td colspan="7" style="text-align:center;padding:20px" class="help">No data yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <p class="help" style="text-align:center;padding:16px 0">
+        RR is computed when you close a trade. PnL = RiskAmount × R. Use Month filter to browse history.
+    </p>
+
+    <!-- Hidden forms for actions -->
+    <form id="closeForm" method="post"><input type="hidden" name="exitPrice"/></form>
+    <form id="beForm" method="post"></form>
+    <form id="delForm" method="post"></form>
+</div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Account • Forex Trade Analyzer</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/header :: topbar}"></div>
+<div class="container">
+    <h1 class="h1">Account</h1>
+    <p class="sub">Manage your account profile and status.</p>
+    <div style="margin-bottom:10px">
+        <a th:href="@{/}" class="help">← Back to Dashboard</a>
+    </div>
+
+    <div class="card">
+        <form method="post" action="/account">
+            <div class="grid cols-3">
+                <div>
+                    <div class="label">Account Currency</div>
+                    <select name="accountCurrency" th:value="${state.accountCurrency}">
+                        <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}"
+                                th:selected="${c==state.accountCurrency}">USD</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="label">Account Size (Starting Balance)</div>
+                    <input type="number" name="startingBalance" step="0.01"
+                           th:value="${state.startingBalance}" required/>
+                </div>
+                <div>
+                    <div class="label">Status</div>
+                    <select name="status" th:value="${state.status}">
+                        <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}">ACTIVE</option>
+                    </select>
+                    <div class="help">Set to <strong>BREACHED</strong> if the account violated rules.</div>
+                </div>
+
+                <div>
+                    <div class="label">Provider</div>
+                    <input name="provider" placeholder="e.g., FundedNext" th:value="${state.provider}"/>
+                </div>
+                <div>
+                    <div class="label">Money Spent on It (USD)</div>
+                    <input type="number" name="spentUsd" step="0.01" th:value="${state.spentUsd}"/>
+                </div>
+                <div>
+                    <div class="label">Current Balance (derived)</div>
+                    <div style="margin-top:6px;font-weight:700"
+                         th:text="${state.accountCurrency + ' ' + #numbers.formatDecimal(state.startingBalance,1,2)}">USD 0.00</div>
+                    <div class="help">This is the starting balance; dashboard adds closed PnL to compute live balance.</div>
+                </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px">
+                <button class="primary" type="submit">Save Account</button>
+                <a th:href="@{/?from=account}" class="button">Go to Dashboard</a>
+            </div>
+
+            <div th:if="${param.saved}" class="help" style="margin-top:8px">Saved ✅</div>
+        </form>
+    </div>
+
+    <div class="card">
+        <strong>Notes</strong>
+        <p class="help" style="margin-top:6px">
+            - <em>Account Size</em> is stored as the starting balance. <br/>
+            - <em>Current Balance</em> on the dashboard = starting balance + sum of closed trades PnL. <br/>
+            - <em>Status</em> lets you mark the account as <strong>ACTIVE</strong> or <strong>BREACHED</strong>. <br/>
+            - <em>Money Spent</em> is just a field for your bookkeeping; it does not change PnL.
+        </p>
+    </div>
+</div>
+</body>
+</html>

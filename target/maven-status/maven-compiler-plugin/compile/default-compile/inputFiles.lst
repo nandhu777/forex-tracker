@@ -1,0 +1,14 @@
+G:\projects\forex-ana\src\main\java\com\example\fta\config\WebConfig.java
+G:\projects\forex-ana\src\main\java\com\example\fta\core\FxLists.java
+G:\projects\forex-ana\src\main\java\com\example\fta\core\RiskMath.java
+G:\projects\forex-ana\src\main\java\com\example\fta\dto\TradeForm.java
+G:\projects\forex-ana\src\main\java\com\example\fta\FtaApplication.java
+G:\projects\forex-ana\src\main\java\com\example\fta\state\AccountState.java
+G:\projects\forex-ana\src\main\java\com\example\fta\state\AccountStateRepository.java
+G:\projects\forex-ana\src\main\java\com\example\fta\state\AccountStatus.java
+G:\projects\forex-ana\src\main\java\com\example\fta\trade\Side.java
+G:\projects\forex-ana\src\main\java\com\example\fta\trade\Status.java
+G:\projects\forex-ana\src\main\java\com\example\fta\trade\Trade.java
+G:\projects\forex-ana\src\main\java\com\example\fta\trade\TradeRepository.java
+G:\projects\forex-ana\src\main\java\com\example\fta\web\DashboardController.java
+G:\projects\forex-ana\src\main\java\com\example\fta\web\GlobalModel.java

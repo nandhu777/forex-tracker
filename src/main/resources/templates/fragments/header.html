@@ -1,0 +1,23 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="topbar" class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <a th:href="@{/}" class="brand-link">Forex Trade Analyzer</a>
+        </div>
+
+        <nav class="tabs">
+            <a th:href="@{/analyser}"
+               class="tab"
+               th:classappend="${active} == 'analyzer' ? ' active' : ''">Analyzer</a>
+
+            <a th:href="@{/account}"
+               class="tab"
+               th:classappend="${active} == 'account' ? ' active' : ''">Account</a>
+        </nav>
+    </div>
+</div>
+
+</body>
+</html>

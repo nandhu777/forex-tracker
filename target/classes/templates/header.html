@@ -1,0 +1,29 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- fragment name: topbar -->
+<div th:fragment="topbar"
+     class="topbar"
+     th:with="uri=${#httpServletRequest.requestURI}">
+    <div class="topbar-inner">
+        <div class="brand">
+            <a th:href="@{/}" class="brand-link">Forex Trade Analyzer</a>
+            <span class="brand-sub">Spring Boot + Thymeleaf + MySQL</span>
+        </div>
+
+        <nav class="tabs">
+            <a th:href="@{/}"
+               class="tab"
+               th:classappend="${uri=='/' || uri.startsWith('/analyzer') ? ' active' : ''}">
+                Analyzer
+            </a>
+            <a th:href="@{/account}"
+               class="tab"
+               th:classappend="${uri.startsWith('/account') ? ' active' : ''}">
+                Account
+            </a>
+        </nav>
+    </div>
+</div>
+</body>
+</html>
